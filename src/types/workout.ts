@@ -143,13 +143,28 @@ export interface WorkoutSession {
 /**
  * Plateau classification and training status for an exercise.
  */
-export type PlateauStatus = 'progressing' | 'plateaued' | 'regressing' | 'new';
+export type PlateauStatus =
+  | 'progressing'
+  /** No new win, but well within normal variation */
+  | 'consolidating'
+  /** Early heads-up that a plateau may be forming */
+  | 'warning'
+  | 'plateaued'
+  | 'regressing'
+  | 'new';
+
+/** The kind of improvement that counted as progress. */
+export type ProgressWin = 'reps' | 'load' | 'total-reps' | 'efficiency' | 'e1rm';
 
 export interface ExercisePlateauReport {
   exerciseName: string;
   status: PlateauStatus;
+  /** Evaluated sessions at the current level, including the one that reached it; 0 when progressing */
   stalledSessionsCount: number;
-  recentSessionsCount: number;
+  /** Days between reaching the current level and the last evaluated session */
+  daysWithoutProgress: number;
+  /** What improved in the last evaluated session, if anything */
+  lastWin: ProgressWin | null;
   currentE1RM: number;
   peakHistoricalE1RM: number;
   lastSessionDate: Date;
@@ -193,7 +208,8 @@ export interface MesocycleReport {
  */
 export interface UserSettings {
   bodyweightKg?: number;
-  plateauThresholdSessions: number; // default: 3
+  /** Sessions without progress before an exercise is plateaued, 5–8 (default: 5) */
+  plateauThresholdSessions: number;
   mesocycleWeeks: number; // default: 6
   /** Explicit date of the last deload week (e.g. "2026-09-07" to "2026-09-13") */
   lastDeloadDate?: string;

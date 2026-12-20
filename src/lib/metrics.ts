@@ -45,6 +45,17 @@ export function calculateE1RM(weight: number, reps: number): number {
 }
 
 /**
+ * Epley estimate for comparing sessions, counting reps left in reserve:
+ * effective reps = reps + (10 - RPE). Without an RPE the set is taken at face
+ * value. Unrounded, so small gains are not lost.
+ */
+export function estimateMax(load: number, reps: number, rpe: number | null = null): number {
+  if (load <= 0 || reps <= 0) return 0;
+  const repsInReserve = rpe === null ? 0 : Math.max(0, 10 - rpe);
+  return load * (1 + (reps + repsInReserve) / 30);
+}
+
+/**
  * Formats seconds into clean human string (e.g. 3720 -> "1h 2m")
  */
 export function formatDuration(totalSeconds: number): string {

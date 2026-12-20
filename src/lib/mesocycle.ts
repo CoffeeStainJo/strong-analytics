@@ -5,6 +5,8 @@ import {
   UserSettings,
   WorkoutSession,
 } from '../types/workout';
+import { isDeloadSession } from './deload';
+import { needsIntervention } from './plateauDetector';
 
 export function calculateMesocycleStatus(
   sessions: WorkoutSession[],
@@ -13,7 +15,7 @@ export function calculateMesocycleStatus(
 ): MesocycleReport {
   const totalWeeks = settings?.mesocycleWeeks || 6;
   const plateauedCount = plateauReports.filter(
-    (r) => r.isActive && !r.isIgnored && (r.status === 'plateaued' || r.status === 'regressing')
+    (r) => r.isActive && !r.isIgnored && needsIntervention(r)
   ).length;
 
   if (sessions.length === 0) {
@@ -47,11 +49,7 @@ export function calculateMesocycleStatus(
     deloadMonday = addDays(anchorDate, -7);
   } else {
     // Check if any workouts are labeled or noted as 'deload'
-    const deloadSessions = sessions.filter(
-      (s) =>
-        s.name.toLowerCase().includes('deload') ||
-        (s.notes && s.notes.toLowerCase().includes('deload'))
-    );
+    const deloadSessions = sessions.filter((s) => isDeloadSession(s));
 
     if (deloadSessions.length > 0) {
       const latestDeload = deloadSessions[deloadSessions.length - 1];

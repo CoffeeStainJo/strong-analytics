@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { addDays, format, isValid, parseISO, startOfWeek } from 'date-fns';
 import { X } from 'lucide-react';
 import { UserSettings } from '../../types/workout';
-import { DatasetMeta } from '../../lib/db';
+import { DatasetMeta, MIN_PLATEAU_SESSIONS } from '../../lib/db';
 import { Button } from '../ui/primitives';
 
 interface SettingsModalProps {
@@ -46,7 +46,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 }) => {
   const [mesocycleWeeks, setMesocycleWeeks] = useState(String(settings.mesocycleWeeks || 6));
   const [plateauThreshold, setPlateauThreshold] = useState(
-    String(settings.plateauThresholdSessions || 3)
+    String(settings.plateauThresholdSessions)
   );
   const [lastDeloadDate, setLastDeloadDate] = useState(settings.lastDeloadDate || '');
   const [bodyweight, setBodyweight] = useState(
@@ -69,7 +69,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       // Keep any settings this form does not edit
       ...settings,
       mesocycleWeeks: clamp(Number(mesocycleWeeks), 3, 12, 6),
-      plateauThresholdSessions: clamp(Number(plateauThreshold), 2, 6, 3),
+      plateauThresholdSessions: clamp(
+        Number(plateauThreshold),
+        MIN_PLATEAU_SESSIONS,
+        8,
+        MIN_PLATEAU_SESSIONS
+      ),
       lastDeloadDate: lastDeloadDate || undefined,
       bodyweightKg: parsedBodyweight > 0 ? parsedBodyweight : undefined,
       ignoredExercises: ignored,
@@ -159,13 +164,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <Field
                   label="Plateau threshold"
                   htmlFor="plateau-threshold"
-                  hint="Sessions with a flat e1RM before an exercise is flagged, 2–6."
+                  hint="Hard sessions without progress, 5–8, over at least 3 weeks. You get a heads-up one session earlier."
                 >
                   <input
                     id="plateau-threshold"
                     type="number"
-                    min={2}
-                    max={6}
+                    min={MIN_PLATEAU_SESSIONS}
+                    max={8}
                     value={plateauThreshold}
                     onChange={(e) => setPlateauThreshold(e.target.value)}
                     className="input"
@@ -179,7 +184,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <Field
                 label="Bodyweight (kg)"
                 htmlFor="bodyweight"
-                hint="Optional. Shows your e1RM as a multiple of bodyweight on each exercise."
+                hint="Optional. Shows your e1RM as a multiple of bodyweight, and counts towards the load on pull-ups, dips and similar when looking for plateaus."
               >
                 <input
                   id="bodyweight"

@@ -2,7 +2,8 @@
  * Pre-bundled realistic Strong workout CSV data representing 8 weeks of workouts:
  * - Push / Pull / Legs rotation
  * - Consistent progressive overload across Squat and Pull-ups
- * - A genuine 3-session plateau on Bench Press (Barbell) at 100kg
+ * - Bench Press (Barbell) stuck at 100kg for 3 sessions, then progressing in a new rep bracket
+ * - Overhead Press (Dumbbell) and Barbell Row with an early plateau warning
  * - A scheduled deload week in Week 7 with reduced volume and intensity
  */
 export const DEMO_STRONG_CSV = `Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE

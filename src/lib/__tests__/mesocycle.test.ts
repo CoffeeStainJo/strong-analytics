@@ -18,7 +18,7 @@ describe('mesocycle tests', () => {
     const plateauReports = analyzeExercisePlateaus(sessions);
     const mesocycle = calculateMesocycleStatus(sessions, plateauReports, {
       mesocycleWeeks: 6,
-      plateauThresholdSessions: 3,
+      plateauThresholdSessions: 5,
     });
 
     expect(mesocycle.currentWeek).toBeGreaterThanOrEqual(6);
@@ -34,7 +34,7 @@ describe('mesocycle tests', () => {
     // User specifies either 2026-09-07 or 2026-09-13
     const mesocycle = calculateMesocycleStatus(sessions, plateauReports, {
       mesocycleWeeks: 6,
-      plateauThresholdSessions: 3,
+      plateauThresholdSessions: 5,
       lastDeloadDate: '2026-09-07',
     });
 

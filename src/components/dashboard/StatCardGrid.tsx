@@ -7,7 +7,6 @@ import { Card, cn } from '../ui/primitives';
 interface StatCardGridProps {
   totalSessions: number;
   stalledLiftsCount: number;
-  plateauThreshold: number;
   totalTonnageKg: number;
   weeklyFrequency: number;
   streak: TrainingStreak;
@@ -38,7 +37,6 @@ const Delta: React.FC<{ pct: number | null }> = ({ pct }) => {
 export const StatCardGrid: React.FC<StatCardGridProps> = ({
   totalSessions,
   stalledLiftsCount,
-  plateauThreshold,
   totalTonnageKg,
   weeklyFrequency,
   streak,
@@ -83,8 +81,8 @@ export const StatCardGrid: React.FC<StatCardGridProps> = ({
       valueClass: stalledLiftsCount > 0 ? 'text-warn' : 'text-good',
       sub:
         stalledLiftsCount > 0
-          ? `Flat or down over ${plateauThreshold} sessions`
-          : 'All active exercises progressing',
+          ? 'Stalled or regressing exercises'
+          : 'No active exercise has stalled',
     },
   ];
 

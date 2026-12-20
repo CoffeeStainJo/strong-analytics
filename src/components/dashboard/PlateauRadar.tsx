@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, CircleCheck, Eye, EyeOff } from 'lucide-react';
 import { ExercisePlateauReport } from '../../types/workout';
+import { needsIntervention } from '../../lib/plateauDetector';
 import { Badge, Button, Card, CardHeader, EmptyState, cn } from '../ui/primitives';
 
 interface PlateauRadarProps {
@@ -9,8 +10,14 @@ interface PlateauRadarProps {
   onToggleIgnore: (exerciseName: string) => void;
 }
 
-const isStalled = (r: ExercisePlateauReport) =>
-  r.status === 'plateaued' || r.status === 'regressing';
+const isOnRadar = (r: ExercisePlateauReport) => r.status === 'warning' || needsIntervention(r);
+
+const radarBadge = (r: ExercisePlateauReport): { label: string; tone: 'warn' | 'bad' | 'accent' } =>
+  r.status === 'regressing'
+    ? { label: 'Regressing', tone: 'bad' }
+    : r.status === 'plateaued'
+    ? { label: `Plateaued · ${r.stalledSessionsCount} sessions`, tone: 'warn' }
+    : { label: `Possible plateau · ${r.stalledSessionsCount} sessions`, tone: 'accent' };
 
 export const PlateauRadar: React.FC<PlateauRadarProps> = ({
   plateauReports,
@@ -20,9 +27,9 @@ export const PlateauRadar: React.FC<PlateauRadarProps> = ({
   const [showDormant, setShowDormant] = useState(false);
   const [showIgnored, setShowIgnored] = useState(false);
 
-  const activeAlerts = plateauReports.filter((r) => r.isActive && !r.isIgnored && isStalled(r));
-  const ignoredAlerts = plateauReports.filter((r) => r.isIgnored && isStalled(r));
-  const dormantAlerts = plateauReports.filter((r) => !r.isActive && !r.isIgnored && isStalled(r));
+  const activeAlerts = plateauReports.filter((r) => r.isActive && !r.isIgnored && isOnRadar(r));
+  const ignoredAlerts = plateauReports.filter((r) => r.isIgnored && isOnRadar(r));
+  const dormantAlerts = plateauReports.filter((r) => !r.isActive && !r.isIgnored && isOnRadar(r));
 
   const displayed = [
     ...activeAlerts,
@@ -34,7 +41,7 @@ export const PlateauRadar: React.FC<PlateauRadarProps> = ({
     <Card>
       <CardHeader
         title="Plateau radar"
-        description="Active exercises (last 90 days) that have stalled or are regressing"
+        description="Active exercises (last 90 days) that are stalling or regressing"
         action={
           <>
             {ignoredAlerts.length > 0 && (
@@ -62,12 +69,12 @@ export const PlateauRadar: React.FC<PlateauRadarProps> = ({
 
       {displayed.length === 0 ? (
         <EmptyState icon={<CircleCheck className="h-7 w-7 text-good" />} title="No active plateaus">
-          Every exercise you have trained in the last 90 days is still progressing.
+          Every exercise you have trained in the last 90 days is progressing or consolidating.
         </EmptyState>
       ) : (
         <ul className="mt-3 divide-y divide-line">
           {displayed.map((item) => {
-            const isPlateau = item.status === 'plateaued';
+            const badge = radarBadge(item);
             const subdued = item.isIgnored || !item.isActive;
 
             return (
@@ -79,11 +86,7 @@ export const PlateauRadar: React.FC<PlateauRadarProps> = ({
                   >
                     {item.exerciseName}
                   </button>
-                  <Badge tone={isPlateau ? 'warn' : 'bad'}>
-                    {isPlateau
-                      ? `Plateaued · ${item.stalledSessionsCount} sessions`
-                      : 'Regressing'}
-                  </Badge>
+                  <Badge tone={badge.tone}>{badge.label}</Badge>
                   {item.isIgnored && <Badge>Ignored</Badge>}
                   {!item.isIgnored && !item.isActive && <Badge>Dormant</Badge>}
                 </div>

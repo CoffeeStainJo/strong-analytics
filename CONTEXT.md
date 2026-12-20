@@ -25,8 +25,28 @@ The theoretical maximum weight that could be lifted for a single repetition, cal
 _Avoid_: Max, top rep
 
 **Plateau**:
-A performance stall where an exercise's progression (top set weight or peak e1RM) ceases to increase over consecutive sessions despite training effort.
+A run of at least 5 hard sessions over at least 21 days without a Progression Win, at an average top-set RPE of 8.5 or more. Preceded by a warning at 4 sessions over 14 days.
 _Avoid_: Wall, stall, slump
+
+**Progression Win**:
+Any one verified improvement over recent sessions at similar effort: more reps on the top set, a heavier top set, more total reps, the same work at a lower RPE, or a higher RPE-adjusted e1RM. A win restarts the plateau count.
+_Avoid_: PR (see Personal Record), gain
+
+**Consolidating**:
+The normal state between Progression Wins, including a single off day. Needs no action.
+_Avoid_: Flat, stuck
+
+**Regressing**:
+Two consecutive sessions at least 5% below the rolling 3-session average without reduced effort, or a single drop of at least 10% at RPE 9 or higher.
+_Avoid_: Declining, detraining
+
+**RPE-adjusted e1RM**:
+An e1RM that counts reps left in reserve (`effective reps = reps + (10 - RPE)`). Used only to compare sessions on the radar; displayed e1RM values are unadjusted.
+_Avoid_: True max
+
+**Hard Set**:
+A Working Set at RPE 7 or higher, or without a logged RPE.
+_Avoid_: Effective set
 
 **Deload**:
 A temporary, deliberate reduction in training volume and intensity designed to clear accumulated fatigue and restore adaptive capacity.

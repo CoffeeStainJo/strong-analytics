@@ -13,8 +13,11 @@ interface StrongDB extends DBSchema {
   };
 }
 
+/** Fewest sessions without progress that can count as a plateau. */
+export const MIN_PLATEAU_SESSIONS = 5;
+
 export const DEFAULT_SETTINGS: UserSettings = {
-  plateauThresholdSessions: 3,
+  plateauThresholdSessions: MIN_PLATEAU_SESSIONS,
   mesocycleWeeks: 6,
 };
 
@@ -84,7 +87,12 @@ export async function clearAllSessionsFromDB(): Promise<void> {
 export async function getUserSettingsFromDB(): Promise<UserSettings> {
   const db = await getDB();
   const settings = await db.get('settings', 'user_settings');
-  return { ...DEFAULT_SETTINGS, ...(settings || {}) };
+  const merged: UserSettings = { ...DEFAULT_SETTINGS, ...(settings || {}) };
+  return {
+    ...merged,
+    // Thresholds saved before the 4-state radar went as low as 2 sessions
+    plateauThresholdSessions: Math.max(MIN_PLATEAU_SESSIONS, merged.plateauThresholdSessions),
+  };
 }
 
 export async function saveUserSettingsToDB(settings: UserSettings): Promise<void> {

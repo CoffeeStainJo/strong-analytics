@@ -22,7 +22,7 @@ import { RecordsBoard } from './components/records/RecordsBoard';
 import { SettingsModal } from './components/settings/SettingsModal';
 import { cn } from './components/ui/primitives';
 import { parseStrongCsv } from './lib/csvParser';
-import { analyzeExercisePlateaus } from './lib/plateauDetector';
+import { analyzeExercisePlateaus, needsIntervention } from './lib/plateauDetector';
 import { calculateMesocycleStatus } from './lib/mesocycle';
 import { computeRecords, getExerciseHistory } from './lib/records';
 import { buildWeeklyStats, calculateStreak, comparePeriods } from './lib/trends';
@@ -122,10 +122,18 @@ export const App: React.FC = () => {
 
   const plateauReports = useMemo(() => {
     return analyzeExercisePlateaus(sessions, {
-      thresholdSessions: settings.plateauThresholdSessions || 3,
+      thresholdSessions: settings.plateauThresholdSessions,
       ignoredExercises: settings.ignoredExercises || [],
+      bodyweightKg: settings.bodyweightKg,
+      lastDeloadDate: settings.lastDeloadDate,
     });
-  }, [sessions, settings.plateauThresholdSessions, settings.ignoredExercises]);
+  }, [
+    sessions,
+    settings.plateauThresholdSessions,
+    settings.ignoredExercises,
+    settings.bodyweightKg,
+    settings.lastDeloadDate,
+  ]);
 
   const mesocycleStatus = useMemo(() => {
     return calculateMesocycleStatus(sessions, plateauReports, settings);
@@ -159,10 +167,8 @@ export const App: React.FC = () => {
   );
 
   const stalledLiftsCount = useMemo(() => {
-    return plateauReports.filter(
-      (r) =>
-        r.isActive && !r.isIgnored && (r.status === 'plateaued' || r.status === 'regressing')
-    ).length;
+    return plateauReports.filter((r) => r.isActive && !r.isIgnored && needsIntervention(r))
+      .length;
   }, [plateauReports]);
 
   const weeklyFrequency = useMemo(() => {
@@ -325,7 +331,6 @@ export const App: React.FC = () => {
                 <StatCardGrid
                   totalSessions={sessions.length}
                   stalledLiftsCount={stalledLiftsCount}
-                  plateauThreshold={settings.plateauThresholdSessions || 3}
                   totalTonnageKg={totalTonnageKg}
                   weeklyFrequency={weeklyFrequency}
                   streak={streak}

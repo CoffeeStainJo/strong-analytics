@@ -180,8 +180,12 @@ export function describeStatus(report: ExercisePlateauReport): { label: string; 
       return { label: 'Plateaued', tone: 'warn' };
     case 'regressing':
       return { label: 'Regressing', tone: 'bad' };
+    case 'warning':
+      return { label: 'Possible plateau', tone: 'accent' };
     case 'progressing':
       return { label: 'Progressing', tone: 'good' };
+    case 'consolidating':
+      return { label: 'Consolidating', tone: 'neutral' };
     default:
       return { label: 'Baseline', tone: 'neutral' };
   }
