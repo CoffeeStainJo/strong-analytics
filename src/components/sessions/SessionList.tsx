@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CalendarX, Search } from 'lucide-react';
+import { CalendarDays, CalendarX, List, Search } from 'lucide-react';
 import { WorkoutSession } from '../../types/workout';
 import { RecordEvent } from '../../lib/records';
-import { Button, Card, EmptyState } from '../ui/primitives';
+import { Button, Card, EmptyState, Segmented } from '../ui/primitives';
+import { SessionCalendar } from './SessionCalendar';
 import { SessionCard } from './SessionCard';
 
 interface SessionListProps {
@@ -13,6 +14,17 @@ interface SessionListProps {
 
 const PAGE_SIZE = 20;
 
+type SessionView = 'list' | 'calendar';
+const VIEW_KEY = 'sessionsView';
+
+function storedView(): SessionView {
+  try {
+    return localStorage.getItem(VIEW_KEY) === 'calendar' ? 'calendar' : 'list';
+  } catch {
+    return 'list';
+  }
+}
+
 export const SessionList: React.FC<SessionListProps> = ({
   sessions,
   recordsBySession,
@@ -22,6 +34,16 @@ export const SessionList: React.FC<SessionListProps> = ({
   const [selectedRoutine, setSelectedRoutine] = useState<string>('ALL');
   const [recordsOnly, setRecordsOnly] = useState(false);
   const [visible, setVisible] = useState(PAGE_SIZE);
+  const [view, setView] = useState<SessionView>(storedView);
+
+  const changeView = (next: SessionView) => {
+    setView(next);
+    try {
+      localStorage.setItem(VIEW_KEY, next);
+    } catch {
+      // Storage unavailable: the choice lasts until the tab is left
+    }
+  };
 
   // Routine names, most frequently used first
   const routines = useMemo(() => {
@@ -88,11 +110,36 @@ export const SessionList: React.FC<SessionListProps> = ({
         </label>
       </div>
 
-      <p className="text-[13px] text-muted">
-        {isFiltered
-          ? `${filtered.length} of ${sessions.length} sessions`
-          : `${sessions.length} sessions`}
-      </p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[13px] text-muted">
+          {isFiltered
+            ? `${filtered.length} of ${sessions.length} sessions`
+            : `${sessions.length} sessions`}
+        </p>
+        <Segmented<SessionView>
+          aria-label="Session view"
+          value={view}
+          onChange={changeView}
+          options={[
+            {
+              value: 'list',
+              label: (
+                <span className="flex items-center gap-1.5">
+                  <List className="h-3.5 w-3.5" /> List
+                </span>
+              ),
+            },
+            {
+              value: 'calendar',
+              label: (
+                <span className="flex items-center gap-1.5">
+                  <CalendarDays className="h-3.5 w-3.5" /> Calendar
+                </span>
+              ),
+            },
+          ]}
+        />
+      </div>
 
       {filtered.length === 0 ? (
         <Card>
@@ -100,6 +147,13 @@ export const SessionList: React.FC<SessionListProps> = ({
             Try a different search term or clear the filters.
           </EmptyState>
         </Card>
+      ) : view === 'calendar' ? (
+        <SessionCalendar
+          sessions={sessions}
+          filtered={filtered}
+          recordsBySession={recordsBySession}
+          onSelectExercise={onSelectExercise}
+        />
       ) : (
         <div className="space-y-2.5">
           {filtered.slice(0, visible).map((session) => (
@@ -113,7 +167,7 @@ export const SessionList: React.FC<SessionListProps> = ({
         </div>
       )}
 
-      {visible < filtered.length && (
+      {view === 'list' && visible < filtered.length && (
         <div className="text-center">
           <Button onClick={() => setVisible((v) => v + PAGE_SIZE)}>
             Show more ({filtered.length - visible} older)

@@ -12,14 +12,16 @@ interface SessionCardProps {
   /** Records set during this session */
   records?: RecordEvent[];
   onSelectExercise?: (exerciseName: string) => void;
+  defaultExpanded?: boolean;
 }
 
 export const SessionCard: React.FC<SessionCardProps> = ({
   session,
   records = [],
   onSelectExercise,
+  defaultExpanded = false,
 }) => {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const recordNames = new Set(records.map((r) => r.exerciseName));
 
   return (
